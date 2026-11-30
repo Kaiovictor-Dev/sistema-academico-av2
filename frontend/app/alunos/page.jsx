@@ -21,14 +21,15 @@ export default function PaginaAlunos() {
   const [alunos, setAlunos] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState(false);
-  const [log, setLog] = useState(null);
+  const [historico, setHistorico] = useState([]);
   // null = modal fechado, {} = novo aluno, {id,...} = editando
   const [editando, setEditando] = useState(null);
   const [excluindo, setExcluindo] = useState(null);
 
-  // Guarda a ultima requisicao para mostrar no painel
+  // Guarda as ultimas requisicoes para mostrar no painel
   function registrar(metodo, caminho, res) {
-    setLog({ metodo, url: `${API_URL}${caminho}`, status: res?.status, ok: res?.ok });
+    const item = { metodo, url: `${API_URL}${caminho}`, status: res?.status, ok: res?.ok };
+    setHistorico((antigo) => [item, ...antigo].slice(0, 4));
   }
 
   // GET /alunos
@@ -95,7 +96,7 @@ export default function PaginaAlunos() {
           <>Veja abaixo a requisição que foi enviada à API.</>,
         ]}
       />
-      <PainelApi log={log} />
+      <PainelApi historico={historico} />
 
       {carregando ? (
         <Carregando />

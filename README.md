@@ -93,7 +93,7 @@ Quando aparecer `Ready`, abra **http://localhost:3000** no navegador.
 2. Clique em **Visualizar** em cada bloco. Os dados aparecem em cards.
 3. Em **Alunos**, clique em **Novo aluno**, preencha nome e curso e confirme (POST). Depois use **Editar** (PUT) e **Excluir** (DELETE) em qualquer card.
 4. Em **Cursos** e **Professores**, use o botão **Novo** para cadastrar (POST).
-5. Em todas as páginas, a faixa escura **"Última requisição à API"** mostra o método, a URL e o status da última chamada (por exemplo `POST http://localhost:3001/alunos  201 OK`).
+5. Em todas as páginas, a faixa escura **"Últimas requisições à API"** mostra as últimas 4 chamadas, com método, URL e status (por exemplo `POST http://localhost:3001/alunos  201 OK`).
 
 ### Pelo Thunder Client (testar a API isoladamente)
 

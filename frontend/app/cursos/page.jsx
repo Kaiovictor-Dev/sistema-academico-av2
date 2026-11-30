@@ -22,10 +22,11 @@ export default function PaginaCursos() {
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState(false);
   const [novo, setNovo] = useState(false);
-  const [log, setLog] = useState(null);
+  const [historico, setHistorico] = useState([]);
 
   function registrar(metodo, caminho, res) {
-    setLog({ metodo, url: `${API_URL}${caminho}`, status: res?.status, ok: res?.ok });
+    const item = { metodo, url: `${API_URL}${caminho}`, status: res?.status, ok: res?.ok };
+    setHistorico((antigo) => [item, ...antigo].slice(0, 4));
   }
 
   // GET /cursos
@@ -81,7 +82,7 @@ export default function PaginaCursos() {
           <>Veja abaixo a requisição que foi enviada à API.</>,
         ]}
       />
-      <PainelApi log={log} />
+      <PainelApi historico={historico} />
 
       {carregando ? (
         <Carregando />
