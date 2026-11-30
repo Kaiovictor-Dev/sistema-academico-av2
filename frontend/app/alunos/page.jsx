@@ -34,8 +34,6 @@ export default function PaginaAlunos() {
 
   // GET /alunos
   function carregar() {
-    setCarregando(true);
-    setErro(false);
     fetch(`${API_URL}/alunos`)
       .then((res) => {
         registrar("GET", "/alunos", res);
@@ -51,7 +49,15 @@ export default function PaginaAlunos() {
 
   useEffect(() => {
     carregar();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Botao "Tentar novamente": volta ao estado de carregando e busca de novo
+  function tentarDeNovo() {
+    setCarregando(true);
+    setErro(false);
+    carregar();
+  }
 
   // POST /alunos ou PUT /alunos/:id
   async function salvar(valores) {
@@ -101,7 +107,7 @@ export default function PaginaAlunos() {
       {carregando ? (
         <Carregando />
       ) : erro ? (
-        <Erro onTentar={carregar} />
+        <Erro onTentar={tentarDeNovo} />
       ) : alunos.length === 0 ? (
         <Vazio texto="Nenhum aluno cadastrado ainda. Clique em Novo aluno." />
       ) : (

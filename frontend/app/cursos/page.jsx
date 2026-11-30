@@ -31,8 +31,6 @@ export default function PaginaCursos() {
 
   // GET /cursos
   function carregar() {
-    setCarregando(true);
-    setErro(false);
     fetch(`${API_URL}/cursos`)
       .then((res) => {
         registrar("GET", "/cursos", res);
@@ -48,7 +46,15 @@ export default function PaginaCursos() {
 
   useEffect(() => {
     carregar();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Botao "Tentar novamente": volta ao estado de carregando e busca de novo
+  function tentarDeNovo() {
+    setCarregando(true);
+    setErro(false);
+    carregar();
+  }
 
   // POST /cursos
   async function cadastrar(valores) {
@@ -87,7 +93,7 @@ export default function PaginaCursos() {
       {carregando ? (
         <Carregando />
       ) : erro ? (
-        <Erro onTentar={carregar} />
+        <Erro onTentar={tentarDeNovo} />
       ) : cursos.length === 0 ? (
         <Vazio texto="Nenhum curso cadastrado ainda." />
       ) : (

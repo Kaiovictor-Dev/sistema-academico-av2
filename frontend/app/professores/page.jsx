@@ -31,8 +31,6 @@ export default function PaginaProfessores() {
 
   // GET /professores
   function carregar() {
-    setCarregando(true);
-    setErro(false);
     fetch(`${API_URL}/professores`)
       .then((res) => {
         registrar("GET", "/professores", res);
@@ -48,7 +46,15 @@ export default function PaginaProfessores() {
 
   useEffect(() => {
     carregar();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Botao "Tentar novamente": volta ao estado de carregando e busca de novo
+  function tentarDeNovo() {
+    setCarregando(true);
+    setErro(false);
+    carregar();
+  }
 
   // POST /professores
   async function cadastrar(valores) {
@@ -87,7 +93,7 @@ export default function PaginaProfessores() {
       {carregando ? (
         <Carregando />
       ) : erro ? (
-        <Erro onTentar={carregar} />
+        <Erro onTentar={tentarDeNovo} />
       ) : professores.length === 0 ? (
         <Vazio texto="Nenhum professor cadastrado ainda." />
       ) : (
