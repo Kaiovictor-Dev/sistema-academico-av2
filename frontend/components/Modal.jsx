@@ -5,9 +5,12 @@ import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
 
 export default function Modal({ aberto, titulo, onFechar, children }) {
+  // fecha com Esc
   useEffect(() => {
     if (!aberto) return;
-    const aoTeclar = (e) => e.key === "Escape" && onFechar();
+    function aoTeclar(e) {
+      if (e.key === "Escape") onFechar();
+    }
     window.addEventListener("keydown", aoTeclar);
     return () => window.removeEventListener("keydown", aoTeclar);
   }, [aberto, onFechar]);
@@ -24,13 +27,10 @@ export default function Modal({ aberto, titulo, onFechar, children }) {
         >
           <motion.div
             className="modal"
-            role="dialog"
-            aria-modal="true"
-            aria-label={titulo}
-            initial={{ opacity: 0, y: 24, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 24, scale: 0.97 }}
-            transition={{ duration: 0.22 }}
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 24 }}
+            transition={{ duration: 0.2 }}
             onMouseDown={(e) => e.stopPropagation()}
           >
             <div className="modal-topo">

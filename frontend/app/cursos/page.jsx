@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
 import { Plus } from "lucide-react";
 import CursoCard from "@/components/CursoCard";
 import CabecalhoPagina from "@/components/CabecalhoPagina";
@@ -13,7 +12,7 @@ import Passos from "@/components/Passos";
 import { API_URL } from "@/lib/api";
 
 const campos = [
-  { nome: "nome", rotulo: "Nome do curso", placeholder: "Ex.: Banco de Dados" },
+  { nome: "nome", rotulo: "Nome da matéria", placeholder: "Ex.: Computação em Nuvem" },
   { nome: "duracao", rotulo: "Duração", placeholder: "Ex.: 1 semestre" },
 ];
 
@@ -21,11 +20,11 @@ export default function PaginaCursos() {
   const [cursos, setCursos] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState(false);
-  const [novo, setNovo] = useState(false);
+  const [aberto, setAberto] = useState(false);
   const [historico, setHistorico] = useState([]);
 
   function registrar(metodo, caminho, res) {
-    const item = { metodo, url: `${API_URL}${caminho}`, status: res?.status, ok: res?.ok };
+    const item = { metodo, url: API_URL + caminho, status: res?.status, ok: res?.ok };
     setHistorico((antigo) => [item, ...antigo].slice(0, 4));
   }
 
@@ -46,10 +45,8 @@ export default function PaginaCursos() {
 
   useEffect(() => {
     carregar();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Botao "Tentar novamente": volta ao estado de carregando e busca de novo
   function tentarDeNovo() {
     setCarregando(true);
     setErro(false);
@@ -64,8 +61,13 @@ export default function PaginaCursos() {
       body: JSON.stringify(valores),
     });
     registrar("POST", "/cursos", res);
-    if (!res.ok) throw new Error((await res.json()).erro);
-    setNovo(false);
+
+    if (!res.ok) {
+      const dados = await res.json();
+      throw new Error(dados.erro);
+    }
+
+    setAberto(false);
     carregar();
   }
 
@@ -74,9 +76,9 @@ export default function PaginaCursos() {
       <CabecalhoPagina
         etiqueta="Módulo"
         titulo="Cursos"
-        descricao="Os cursos disponíveis, vindos da API."
+        descricao="As matérias disponíveis, vindas da API."
       >
-        <button type="button" className="btn" onClick={() => setNovo(true)}>
+        <button type="button" className="btn" onClick={() => setAberto(true)}>
           <Plus size={16} /> Novo curso
         </button>
       </CabecalhoPagina>
@@ -85,7 +87,7 @@ export default function PaginaCursos() {
         passos={[
           <>Os cards abaixo vêm da API (GET /cursos).</>,
           <>Clique em <b>Novo curso</b> e preencha para cadastrar (POST).</>,
-          <>Veja abaixo a requisição que foi enviada à API.</>,
+          <>Veja abaixo a requisição que foi enviada para a API.</>,
         ]}
       />
       <PainelApi historico={historico} />
@@ -95,30 +97,23 @@ export default function PaginaCursos() {
       ) : erro ? (
         <Erro onTentar={tentarDeNovo} />
       ) : cursos.length === 0 ? (
-        <Vazio texto="Nenhum curso cadastrado ainda." />
+        <Vazio texto="Nenhum curso cadastrado." />
       ) : (
         <div className="grade-cards">
-          {cursos.map((curso, i) => (
-            <motion.div
-              key={curso.id}
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.05, duration: 0.4 }}
-            >
-              <CursoCard curso={curso} />
-            </motion.div>
+          {cursos.map((curso) => (
+            <CursoCard key={curso.id} curso={curso} />
           ))}
         </div>
       )}
 
-      <Modal aberto={novo} titulo="Novo curso" onFechar={() => setNovo(false)}>
-        {novo && (
+      <Modal aberto={aberto} titulo="Novo curso" onFechar={() => setAberto(false)}>
+        {aberto && (
           <Formulario
             campos={campos}
             inicial={{ nome: "", duracao: "" }}
             rotuloBotao="Cadastrar"
             onEnviar={cadastrar}
-            onCancelar={() => setNovo(false)}
+            onCancelar={() => setAberto(false)}
           />
         )}
       </Modal>

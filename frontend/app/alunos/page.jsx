@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { Plus } from "lucide-react";
 import AlunoCard from "@/components/AlunoCard";
 import CabecalhoPagina from "@/components/CabecalhoPagina";
@@ -12,23 +11,19 @@ import PainelApi from "@/components/PainelApi";
 import Passos from "@/components/Passos";
 import { API_URL } from "@/lib/api";
 
-const campos = [
-  { nome: "nome", rotulo: "Nome", placeholder: "Ex.: Ana" },
-  { nome: "curso", rotulo: "Curso", placeholder: "Front End ou Back End" },
-];
-
 export default function PaginaAlunos() {
   const [alunos, setAlunos] = useState([]);
+  const [nomesCursos, setNomesCursos] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState(false);
   const [historico, setHistorico] = useState([]);
-  // null = modal fechado, {} = novo aluno, {id,...} = editando
+
+  // editando: null = modal fechado, {} = aluno novo, {id, ...} = editando esse aluno
   const [editando, setEditando] = useState(null);
   const [excluindo, setExcluindo] = useState(null);
 
-  // Guarda as ultimas requisicoes para mostrar no painel
   function registrar(metodo, caminho, res) {
-    const item = { metodo, url: `${API_URL}${caminho}`, status: res?.status, ok: res?.ok };
+    const item = { metodo, url: API_URL + caminho, status: res?.status, ok: res?.ok };
     setHistorico((antigo) => [item, ...antigo].slice(0, 4));
   }
 
@@ -49,39 +44,61 @@ export default function PaginaAlunos() {
 
   useEffect(() => {
     carregar();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+
+    // as opcoes do dropdown de curso tambem vem da API
+    fetch(`${API_URL}/cursos`)
+      .then((res) => res.json())
+      .then((dados) => setNomesCursos(dados.map((c) => c.nome)))
+      .catch(() => {});
   }, []);
 
-  // Botao "Tentar novamente": volta ao estado de carregando e busca de novo
   function tentarDeNovo() {
     setCarregando(true);
     setErro(false);
     carregar();
   }
 
-  // POST /alunos ou PUT /alunos/:id
+  // POST /alunos (aluno novo) ou PUT /alunos/:id (editando)
   async function salvar(valores) {
     const novo = !editando.id;
-    const caminho = novo ? "/alunos" : `/alunos/${editando.id}`;
-    const res = await fetch(`${API_URL}${caminho}`, {
+    const caminho = novo ? "/alunos" : "/alunos/" + editando.id;
+
+    const res = await fetch(API_URL + caminho, {
       method: novo ? "POST" : "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(valores),
     });
     registrar(novo ? "POST" : "PUT", caminho, res);
-    if (!res.ok) throw new Error((await res.json()).erro);
+
+    if (!res.ok) {
+      const dados = await res.json();
+      throw new Error(dados.erro);
+    }
+
     setEditando(null);
     carregar();
   }
 
   // DELETE /alunos/:id
   async function excluir() {
-    const caminho = `/alunos/${excluindo.id}`;
-    const res = await fetch(`${API_URL}${caminho}`, { method: "DELETE" });
+    const caminho = "/alunos/" + excluindo.id;
+    const res = await fetch(API_URL + caminho, { method: "DELETE" });
     registrar("DELETE", caminho, res);
+
     setExcluindo(null);
     carregar();
   }
+
+  // se o aluno tem um curso que nao esta na lista, adiciona pra nao sumir ao editar
+  let opcoesCurso = nomesCursos;
+  if (editando?.curso && !nomesCursos.includes(editando.curso)) {
+    opcoesCurso = [editando.curso, ...nomesCursos];
+  }
+
+  const campos = [
+    { nome: "nome", rotulo: "Nome", placeholder: "Ex.: Ana" },
+    { nome: "curso", rotulo: "Curso", placeholder: "Selecione o curso", opcoes: opcoesCurso },
+  ];
 
   return (
     <section className="pagina">
@@ -99,7 +116,7 @@ export default function PaginaAlunos() {
         passos={[
           <>Clique em <b>Novo aluno</b>, preencha e confirme (POST).</>,
           <>Use <b>Editar</b> ou <b>Excluir</b> em qualquer card (PUT e DELETE).</>,
-          <>Veja abaixo a requisição que foi enviada à API.</>,
+          <>Veja abaixo a requisição que foi enviada para a API.</>,
         ]}
       />
       <PainelApi historico={historico} />
@@ -109,23 +126,17 @@ export default function PaginaAlunos() {
       ) : erro ? (
         <Erro onTentar={tentarDeNovo} />
       ) : alunos.length === 0 ? (
-        <Vazio texto="Nenhum aluno cadastrado ainda. Clique em Novo aluno." />
+        <Vazio texto="Nenhum aluno cadastrado. Clique em Novo aluno." />
       ) : (
         <div className="grade-cards">
-          <AnimatePresence mode="popLayout">
-            {alunos.map((aluno, i) => (
-              <motion.div
-                key={aluno.id}
-                layout
-                initial={{ opacity: 0, y: 24 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.9 }}
-                transition={{ delay: i * 0.05, duration: 0.4 }}
-              >
-                <AlunoCard aluno={aluno} onEditar={setEditando} onExcluir={setExcluindo} />
-              </motion.div>
-            ))}
-          </AnimatePresence>
+          {alunos.map((aluno) => (
+            <AlunoCard
+              key={aluno.id}
+              aluno={aluno}
+              onEditar={setEditando}
+              onExcluir={setExcluindo}
+            />
+          ))}
         </div>
       )}
 
@@ -139,7 +150,7 @@ export default function PaginaAlunos() {
             key={editando.id ?? "novo"}
             campos={campos}
             inicial={{ nome: editando.nome ?? "", curso: editando.curso ?? "" }}
-            rotuloBotao={editando.id ? "Salvar alterações" : "Cadastrar"}
+            rotuloBotao={editando.id ? "Salvar" : "Cadastrar"}
             onEnviar={salvar}
             onCancelar={() => setEditando(null)}
           />
@@ -148,8 +159,7 @@ export default function PaginaAlunos() {
 
       <Modal aberto={excluindo !== null} titulo="Excluir aluno" onFechar={() => setExcluindo(null)}>
         <p className="modal-texto">
-          Tem certeza que deseja excluir <strong>{excluindo?.nome}</strong>? Essa ação não pode
-          ser desfeita.
+          Deseja excluir <strong>{excluindo?.nome}</strong>? Não dá para desfazer.
         </p>
         <div className="form-acoes">
           <button type="button" className="btn btn-sec" onClick={() => setExcluindo(null)}>

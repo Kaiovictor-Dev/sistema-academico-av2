@@ -1,69 +1,57 @@
 # Sistema Acadêmico Simplificado
 
-**AV2 Projeto Integrado.** API REST com Node.js e Express (dados em memória) consumida por um front-end em React com Next.js.
+Projeto da AV2 (Projeto Integrado), UNI7, 4º semestre de Sistemas de Informação.
 
-O usuário abre o front e vê **alunos, cursos e professores vindos da API**. O fluxo completo da avaliação é:
+É uma API feita com Node.js e Express (os dados ficam em arrays na memória, sem banco de dados) e um front-end em Next.js que consome essa API e mostra alunos, cursos e professores na tela.
 
-```
-ARRAY (dados) -> EXPRESS (rotas) -> JSON (resposta) -> FETCH (consumo) -> REACT (estado) -> TELA (renderização)
-```
+O caminho dos dados é: array, rota do Express, JSON, `fetch`, estado do React e tela.
 
-## Contexto
-
-Trabalho da **UNI7 (Centro Universitário 7 de Setembro)**, 4º semestre. Ele integra as duas disciplinas do semestre, **Front End** e **Back End**, ministradas pelo mesmo professor, **Ronaldo Cysne**. Por isso, no sistema, os "cursos" cadastrados são essas duas disciplinas e o professor cadastrado é o Ronaldo Cysne.
+O trabalho junta as duas matérias do semestre, **Front End** e **Back End**, que são dadas pelo mesmo professor, o **Ronaldo Cysne**. Por isso ele é o professor cadastrado no sistema e as duas matérias aparecem na lista de cursos, junto com outras matérias da área de programação e sistemas de informação.
 
 ## Grupo
 
 | Nome | RA | GitHub |
 |---|---|---|
-| Francisco Thomas de Souza Rodrigues | 56054500 | [@thomasd777](https://github.com/thomasd777) |
-| Gabriel Minerva Castro | 56054168 | [@Minervacoder](https://github.com/Minervacoder) |
-| Kaio Victor Castro Do Carmo | 56054193 | [@Kaiovictor-Dev](https://github.com/Kaiovictor-Dev) |
+| Francisco Thomas de Souza Rodrigues | 56054500 | [thomasd777](https://github.com/thomasd777) |
+| Gabriel Minerva Castro | 56054168 | [Minervacoder](https://github.com/Minervacoder) |
+| Kaio Victor Castro Do Carmo | 56054193 | [Kaiovictor-Dev](https://github.com/Kaiovictor-Dev) |
 
 ## Tecnologias
 
-| Parte | Tecnologia | Porta |
-|---|---|---|
-| Backend | Node.js, Express, CORS, ES Modules | 3001 |
-| Frontend | Next.js (App Router), React, three.js, framer-motion | 3000 |
-
-Os dados ficam em **arrays em memória**, sem banco de dados. Ao reiniciar o backend, tudo volta ao estado inicial.
+- Backend: Node.js, Express e CORS (porta 3001)
+- Frontend: Next.js (App Router), React, three.js e framer-motion (porta 3000)
 
 ## Estrutura
 
 ```
-projeto-avaliacao/
-├── backend/
-│   ├── package.json
-│   └── index.js                 Express, CORS, 3 arrays e as 11 rotas
-└── frontend/
-    ├── app/
-    │   ├── page.jsx             Home
-    │   ├── alunos/page.jsx      Página de alunos
-    │   ├── cursos/page.jsx      Página de cursos
-    │   └── professores/page.jsx Página de professores
-    └── components/
-        ├── AlunoCard.jsx
-        ├── CursoCard.jsx
-        └── ProfessorCard.jsx
+backend/
+  index.js            arrays, rotas e o app.listen
+  package.json
+frontend/
+  app/
+    page.jsx          Home
+    alunos/page.jsx
+    cursos/page.jsx
+    professores/page.jsx
+  components/
+    AlunoCard.jsx
+    CursoCard.jsx
+    ProfessorCard.jsx
+    (e os outros componentes de apoio)
 ```
 
-## Como executar (passo a passo)
+## Como rodar
 
-### Pré-requisitos
+Precisa do Node.js 20.9 ou mais novo (`node -v` mostra a versão). Na primeira vez o front baixa uma fonte do Google Fonts, então é preciso internet.
 
-- **Node.js 20.9 ou superior** (confira com `node -v`)
-- npm (já vem com o Node)
-- Conexão com a internet na primeira execução do front (a fonte é baixada do Google Fonts)
-
-### 1. Clonar o repositório
+1. Clonar o projeto:
 
 ```bash
 git clone https://github.com/Kaiovictor-Dev/sistema-academico-av2.git
 cd sistema-academico-av2
 ```
 
-### 2. Subir o backend (terminal 1)
+2. Abrir um terminal e subir o backend:
 
 ```bash
 cd backend
@@ -71,9 +59,9 @@ npm install
 npm run dev
 ```
 
-Deve aparecer `API rodando em http://localhost:3001`. Deixe esse terminal aberto.
+Vai aparecer `Servidor rodando em http://localhost:3001`. Deixa esse terminal aberto.
 
-### 3. Subir o frontend (terminal 2)
+3. Abrir um segundo terminal e subir o frontend:
 
 ```bash
 cd frontend
@@ -81,129 +69,98 @@ npm install
 npm run dev
 ```
 
-Quando aparecer `Ready`, abra **http://localhost:3000** no navegador.
+4. Abrir http://localhost:3000 no navegador.
 
-> O backend precisa estar rodando antes de abrir o front. Se não estiver, as páginas mostram a mensagem "Não foi possível falar com a API" com um botão para tentar de novo.
+O backend tem que estar ligado antes de abrir o front. Se não estiver, as páginas mostram "Não foi possível conectar com a API" e um botão para tentar de novo.
 
 ## Como testar
 
-### Pelo front (mais rápido)
+### Pelo front
 
-1. Abra http://localhost:3000. Os três blocos (ALUNOS, CURSOS, PROFESSORES) mostram a quantidade de registros **vinda da API**, e o indicador "API online" fica verde.
-2. Clique em **Visualizar** em cada bloco. Os dados aparecem em cards.
-3. Em **Alunos**, clique em **Novo aluno**, preencha nome e curso e confirme (POST). Depois use **Editar** (PUT) e **Excluir** (DELETE) em qualquer card.
-4. Em **Cursos** e **Professores**, use o botão **Novo** para cadastrar (POST).
-5. Em todas as páginas, a faixa escura **"Últimas requisições à API"** mostra as últimas 4 chamadas, com método, URL e status (por exemplo `POST http://localhost:3001/alunos  201 OK`).
+1. Na Home os três blocos (Alunos, Cursos e Professores) mostram quantos registros existem. Esse número vem da API, e o "API online" fica verde.
+2. Clique em **Visualizar** em cada bloco para ver os cards.
+3. Em **Alunos**, clique em **Novo aluno**, digite o nome, escolha o curso no dropdown e cadastre (POST). Depois teste **Editar** (PUT) e **Excluir** (DELETE) em um card.
+4. Em **Cursos** e **Professores** o botão **Novo** cadastra (POST).
+5. Em todas as páginas tem uma faixa preta com as últimas requisições feitas, mostrando o método, a URL e o status, por exemplo `POST http://localhost:3001/alunos 201 OK`.
 
-### Pelo Thunder Client (testar a API isoladamente)
+### Pelo Thunder Client
 
-Com o backend rodando, teste cada rota conferindo **status**, **JSON retornado**, **ID gerado** e **alteração no array**.
+Com o backend rodando, testamos cada rota olhando o status, o JSON que volta, o id gerado e se o array mudou.
 
-| # | Método | URL | Body (JSON) | Esperado |
-|---|---|---|---|---|
-| 1 | GET | `http://localhost:3001/alunos` | | 200 e lista de alunos |
-| 2 | POST | `http://localhost:3001/alunos` | `{"nome":"Bia","curso":"Front End"}` | 201 e aluno com id 4 |
-| 3 | GET | `http://localhost:3001/alunos/4` | | 200 e a Bia |
-| 4 | PUT | `http://localhost:3001/alunos/4` | `{"nome":"Beatriz","curso":"Back End"}` | 200 e aluno atualizado |
-| 5 | DELETE | `http://localhost:3001/alunos/4` | | 200 e mensagem de exclusão |
-| 6 | GET | `http://localhost:3001/alunos/99` | | 404 |
-| 7 | POST | `http://localhost:3001/alunos` | `{}` | 400 (faltam nome e curso) |
-| 8 | GET | `http://localhost:3001/cursos` | | 200 e lista de cursos |
-| 9 | GET | `http://localhost:3001/cursos/1` | | 200 e o curso 1 |
-| 10 | POST | `http://localhost:3001/cursos` | `{"nome":"Banco de Dados","duracao":"1 semestre"}` | 201 e curso com id 3 |
-| 11 | GET | `http://localhost:3001/professores` | | 200 e lista de professores |
-| 12 | GET | `http://localhost:3001/professores/1` | | 200 e o professor 1 |
-| 13 | POST | `http://localhost:3001/professores` | `{"nome":"Maria","area":"Redes"}` | 201 e professor com id 2 |
+1. `GET http://localhost:3001/alunos` deve dar 200 e a lista de alunos.
+2. `POST http://localhost:3001/alunos` com o body `{"nome":"Bia","curso":"Front End"}` deve dar 201 e voltar a Bia com id 4.
+3. `GET http://localhost:3001/alunos/4` deve dar 200 e voltar a Bia.
+4. `PUT http://localhost:3001/alunos/4` com o body `{"nome":"Beatriz","curso":"Back End"}` deve dar 200 e voltar o aluno atualizado.
+5. `DELETE http://localhost:3001/alunos/4` deve dar 200 e uma mensagem de exclusão.
+6. `GET http://localhost:3001/alunos/99` deve dar 404 (não existe).
+7. `POST http://localhost:3001/alunos` com o body `{}` deve dar 400 (faltou nome e curso).
+8. `GET http://localhost:3001/cursos` deve dar 200 e a lista de cursos.
+9. `GET http://localhost:3001/cursos/1` deve dar 200 e voltar o curso Front End.
+10. `POST http://localhost:3001/cursos` com o body `{"nome":"Computação em Nuvem","duracao":"1 semestre"}` deve dar 201 e voltar o curso com id 13.
+11. `GET http://localhost:3001/professores` deve dar 200 e a lista de professores.
+12. `GET http://localhost:3001/professores/1` deve dar 200 e voltar o Ronaldo Cysne.
+13. `POST http://localhost:3001/professores` com o body `{"nome":"Maria","area":"Redes"}` deve dar 201 e voltar a professora com id 2.
 
-Depois de cada POST, PUT ou DELETE, faça um `GET` da lista para ver a alteração no array. Em seguida, abra o front para ver o mesmo dado na tela.
+Depois de cada POST, PUT ou DELETE vale fazer um GET da lista para ver o array mudando, e depois abrir o front para ver o mesmo dado na tela.
 
-## Rotas da API (11)
+## Rotas
 
-| Recurso | Método | Rota | Ação |
+| Recurso | Método | Rota | O que faz |
 |---|---|---|---|
-| Alunos | POST | `/alunos` | Cadastrar |
-| Alunos | GET | `/alunos` | Listar |
-| Alunos | GET | `/alunos/:id` | Buscar por ID |
-| Alunos | PUT | `/alunos/:id` | Atualizar |
-| Alunos | DELETE | `/alunos/:id` | Excluir |
-| Cursos | GET | `/cursos` | Listar |
-| Cursos | GET | `/cursos/:id` | Buscar por ID |
-| Cursos | POST | `/cursos` | Cadastrar |
-| Professores | GET | `/professores` | Listar |
-| Professores | GET | `/professores/:id` | Buscar por ID |
-| Professores | POST | `/professores` | Cadastrar |
+| Alunos | POST | `/alunos` | cadastra |
+| Alunos | GET | `/alunos` | lista |
+| Alunos | GET | `/alunos/:id` | busca por id |
+| Alunos | PUT | `/alunos/:id` | atualiza |
+| Alunos | DELETE | `/alunos/:id` | exclui |
+| Cursos | GET | `/cursos` | lista |
+| Cursos | GET | `/cursos/:id` | busca por id |
+| Cursos | POST | `/cursos` | cadastra |
+| Professores | GET | `/professores` | lista |
+| Professores | GET | `/professores/:id` | busca por id |
+| Professores | POST | `/professores` | cadastra |
 
-Campos: **aluno** `id, nome, curso`, **curso** `id, nome, duracao`, **professor** `id, nome, area`. O `id` é sempre gerado pelo servidor.
+Campos: aluno (`id`, `nome`, `curso`), curso (`id`, `nome`, `duracao`) e professor (`id`, `nome`, `area`). O `id` é sempre gerado pelo servidor.
 
-### Onde está cada conceito no código
+No `backend/index.js` dá para achar:
 
-| Conceito | Onde |
-|---|---|
-| `express.json()` e `cors()` | `backend/index.js`, início do arquivo |
-| `req.body` | rotas POST e PUT |
-| `req.params` + `Number()` | rotas com `:id` |
-| `find()` | GET por id e PUT |
-| `findIndex()` + `splice()` | `DELETE /alunos/:id` |
-| `push()` | rotas POST |
-| `res.json()` | todas as rotas |
-| `"use client"`, `useState`, `useEffect`, `fetch`, `map()` | `frontend/app/*/page.jsx` |
-| Props | `AlunoCard`, `CursoCard`, `ProfessorCard` |
+- `express.json()` e `cors()` no começo do arquivo
+- `req.body` nas rotas POST e PUT
+- `req.params` e `Number()` nas rotas com `:id`
+- `find()` no GET por id e no PUT
+- `findIndex()` e `splice()` no DELETE de alunos
+- `push()` nas rotas POST
+- `res.json()` em todas as rotas
+
+No front, as páginas em `frontend/app/` usam `"use client"`, `useState`, `useEffect`, `fetch` e `map()`, e passam os dados por props para os cards.
 
 ## Divisão do trabalho
 
-O projeto tem 3 partes. Cada integrante ficou responsável por uma e consegue explicá-la do começo ao fim.
-
-| Integrante | Parte | Onde está no código |
+| Quem | O que ficou com ele | Onde |
 |---|---|---|
-| **Gabriel Minerva Castro** | **Backend 1:** base da API e CRUD de alunos | `backend/index.js` (configuração, array `alunos`, 5 rotas `/alunos`) |
-| **Francisco Thomas de Souza Rodrigues** | **Backend 2:** cursos, professores e testes | `backend/index.js` (arrays `cursos` e `professores`, 6 rotas) e testes no Thunder Client |
-| **Kaio Victor Castro Do Carmo** | **Frontend:** telas e consumo da API | pasta `frontend/` inteira |
+| Gabriel Minerva Castro | Base do backend e CRUD de alunos | `backend/index.js` (configuração, array de alunos e as 5 rotas `/alunos`) |
+| Francisco Thomas de Souza Rodrigues | Rotas de cursos e professores e os testes | `backend/index.js` (arrays de cursos e professores, 6 rotas) e Thunder Client |
+| Kaio Victor Castro Do Carmo | Frontend | pasta `frontend/` |
 
-### O que cada um explica
+O que cada um explica:
 
-**Gabriel (base e alunos)**
+**Gabriel**
 - Como o Express é configurado: ES Modules, `express.json()`, `cors()` e `app.listen()` na porta 3001.
 - Por que o `id` é gerado pelo servidor.
-- As 5 rotas de alunos e o caminho de cada uma:
-  - POST: `req.body` e `push()`.
-  - GET por id: `req.params`, `Number()` e `find()`.
-  - PUT: `find()` e atribuição dos novos valores.
-  - DELETE: `findIndex()` e `splice()`.
+- As 5 rotas de alunos: o POST usa `req.body` e `push()`, o GET por id usa `req.params`, `Number()` e `find()`, o PUT usa `find()` e atribui os valores novos, e o DELETE usa `findIndex()` e `splice()`.
 
-**Francisco (cursos, professores e testes)**
+**Francisco**
 - As 6 rotas de cursos e professores (GET, GET por id e POST) e por que elas não têm PUT nem DELETE.
-- Como testou cada rota no Thunder Client, conferindo status, JSON, id gerado e alteração no array.
-- Como confirmou que o front mostra os mesmos dados que a API devolve.
+- Como testou cada rota no Thunder Client olhando status, JSON, id gerado e a mudança no array.
+- Como conferiu que o front mostra os mesmos dados que a API devolve.
 
-**Kaio (frontend)**
-- Como o fluxo funciona em cada página: `useEffect` dispara o `fetch`, o `useState` guarda a resposta, o `map()` percorre a lista e cada item vira um card por props.
+**Kaio**
+- O fluxo de cada página: o `useEffect` chama o `fetch`, o `useState` guarda a resposta, o `map()` percorre a lista e cada item vira um card por props.
 - Por que as páginas têm `"use client"`.
-- Por que o CORS é necessário (front na porta 3000 e API na 3001).
+- Por que precisa do CORS (o front está na porta 3000 e a API na 3001).
 - Os componentes `AlunoCard`, `CursoCard` e `ProfessorCard`.
 
-## Checklist do escopo
+## Observações
 
-**Backend**
-- [x] Node.js, Express, ES Modules e `express.json()`
-- [x] 3 arrays de objetos
-- [x] 5 rotas de alunos
-- [x] GET, GET por id e POST de cursos
-- [x] GET, GET por id e POST de professores
-- [x] Testado no Thunder Client
-
-**Frontend**
-- [x] Projeto Next.js com App Router
-- [x] Home com acesso às 3 páginas
-- [x] `AlunoCard`, `CursoCard` e `ProfessorCard`
-- [x] `GET /alunos`, `GET /cursos` e `GET /professores` com `fetch()`
-- [x] Dados renderizados com `map()`
-- [x] Nenhum array de dados dentro do Next.js
-
-## Solução de problemas
-
-| Problema | Causa e solução |
-|---|---|
-| "Não foi possível falar com a API" | O backend não está rodando. Rode `npm run dev` na pasta `backend` |
-| Porta 3000 ou 3001 em uso | Feche o processo que usa a porta ou o outro terminal já aberto |
-| Erro de versão do Node | Atualize para Node 20.9 ou superior |
-| Dados voltaram ao início | Normal: os dados ficam em memória e reiniciam com o backend |
+- Os dados ficam na memória. Quando o backend reinicia, volta tudo ao que está no `index.js`.
+- Se a porta 3000 ou 3001 estiver ocupada, feche o terminal antigo que está usando ela.
+- O campo de curso do aluno é um dropdown feito à mão. As opções vêm da rota `GET /cursos`, então um curso novo cadastrado na página de Cursos aparece lá.

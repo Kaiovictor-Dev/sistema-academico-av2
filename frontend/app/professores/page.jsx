@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
 import { Plus } from "lucide-react";
 import ProfessorCard from "@/components/ProfessorCard";
 import CabecalhoPagina from "@/components/CabecalhoPagina";
@@ -21,11 +20,11 @@ export default function PaginaProfessores() {
   const [professores, setProfessores] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState(false);
-  const [novo, setNovo] = useState(false);
+  const [aberto, setAberto] = useState(false);
   const [historico, setHistorico] = useState([]);
 
   function registrar(metodo, caminho, res) {
-    const item = { metodo, url: `${API_URL}${caminho}`, status: res?.status, ok: res?.ok };
+    const item = { metodo, url: API_URL + caminho, status: res?.status, ok: res?.ok };
     setHistorico((antigo) => [item, ...antigo].slice(0, 4));
   }
 
@@ -46,10 +45,8 @@ export default function PaginaProfessores() {
 
   useEffect(() => {
     carregar();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Botao "Tentar novamente": volta ao estado de carregando e busca de novo
   function tentarDeNovo() {
     setCarregando(true);
     setErro(false);
@@ -64,8 +61,13 @@ export default function PaginaProfessores() {
       body: JSON.stringify(valores),
     });
     registrar("POST", "/professores", res);
-    if (!res.ok) throw new Error((await res.json()).erro);
-    setNovo(false);
+
+    if (!res.ok) {
+      const dados = await res.json();
+      throw new Error(dados.erro);
+    }
+
+    setAberto(false);
     carregar();
   }
 
@@ -74,9 +76,9 @@ export default function PaginaProfessores() {
       <CabecalhoPagina
         etiqueta="Módulo"
         titulo="Professores"
-        descricao="O corpo docente, vindo da API."
+        descricao="Os professores, vindos da API."
       >
-        <button type="button" className="btn" onClick={() => setNovo(true)}>
+        <button type="button" className="btn" onClick={() => setAberto(true)}>
           <Plus size={16} /> Novo professor
         </button>
       </CabecalhoPagina>
@@ -85,7 +87,7 @@ export default function PaginaProfessores() {
         passos={[
           <>Os cards abaixo vêm da API (GET /professores).</>,
           <>Clique em <b>Novo professor</b> e preencha para cadastrar (POST).</>,
-          <>Veja abaixo a requisição que foi enviada à API.</>,
+          <>Veja abaixo a requisição que foi enviada para a API.</>,
         ]}
       />
       <PainelApi historico={historico} />
@@ -95,30 +97,23 @@ export default function PaginaProfessores() {
       ) : erro ? (
         <Erro onTentar={tentarDeNovo} />
       ) : professores.length === 0 ? (
-        <Vazio texto="Nenhum professor cadastrado ainda." />
+        <Vazio texto="Nenhum professor cadastrado." />
       ) : (
         <div className="grade-cards">
-          {professores.map((professor, i) => (
-            <motion.div
-              key={professor.id}
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.05, duration: 0.4 }}
-            >
-              <ProfessorCard professor={professor} />
-            </motion.div>
+          {professores.map((professor) => (
+            <ProfessorCard key={professor.id} professor={professor} />
           ))}
         </div>
       )}
 
-      <Modal aberto={novo} titulo="Novo professor" onFechar={() => setNovo(false)}>
-        {novo && (
+      <Modal aberto={aberto} titulo="Novo professor" onFechar={() => setAberto(false)}>
+        {aberto && (
           <Formulario
             campos={campos}
             inicial={{ nome: "", area: "" }}
             rotuloBotao="Cadastrar"
             onEnviar={cadastrar}
-            onCancelar={() => setNovo(false)}
+            onCancelar={() => setAberto(false)}
           />
         )}
       </Modal>

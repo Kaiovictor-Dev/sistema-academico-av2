@@ -1,9 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
-  // Em desenvolvimento o modo estrito executa o useEffect duas vezes (dois GET).
-  // Desligado para o painel de requisicoes mostrar uma chamada por acao.
+  // no modo dev o React rodava o useEffect 2 vezes (2 GET), por isso desliguei
   reactStrictMode: false,
 };
 
