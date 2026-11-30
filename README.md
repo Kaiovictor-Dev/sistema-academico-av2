@@ -8,6 +8,10 @@ O usuário abre o front e vê **alunos, cursos e professores vindos da API**. O 
 ARRAY (dados) -> EXPRESS (rotas) -> JSON (resposta) -> FETCH (consumo) -> REACT (estado) -> TELA (renderização)
 ```
 
+## Contexto
+
+Trabalho da **UNI7 (Centro Universitário 7 de Setembro)**, 4º semestre. Ele integra as duas disciplinas do semestre, **Front End** e **Back End**, ministradas pelo mesmo professor, **Ronaldo Cysne**. Por isso, no sistema, os "cursos" cadastrados são essas duas disciplinas e o professor cadastrado é o Ronaldo Cysne.
+
 ## Grupo
 
 | Nome | RA | GitHub |
@@ -147,11 +151,35 @@ Campos: **aluno** `id, nome, curso`, **curso** `id, nome, duracao`, **professor*
 
 ## Divisão do trabalho
 
-| Integrante | O que fez |
-|---|---|
-| **Kaio Victor Castro Do Carmo** | Frontend em Next.js: Home, páginas de alunos, cursos e professores, componentes de card, consumo da API com `fetch`, design e tema, organização do repositório e README |
-| **Gabriel Minerva Castro** | Base do backend (Express, ES Modules, CORS, `express.json()`), arrays de dados e as 5 rotas de alunos (CRUD completo) |
-| **Francisco Thomas de Souza Rodrigues** | Rotas de cursos e professores (GET, GET por id e POST), testes de todas as rotas no Thunder Client e conferência da integração |
+O projeto tem 3 partes. Cada integrante ficou responsável por uma e consegue explicá-la do começo ao fim.
+
+| Integrante | Parte | Onde está no código |
+|---|---|---|
+| **Gabriel Minerva Castro** | **Backend 1:** base da API e CRUD de alunos | `backend/index.js` (configuração, array `alunos`, 5 rotas `/alunos`) |
+| **Francisco Thomas de Souza Rodrigues** | **Backend 2:** cursos, professores e testes | `backend/index.js` (arrays `cursos` e `professores`, 6 rotas) e testes no Thunder Client |
+| **Kaio Victor Castro Do Carmo** | **Frontend:** telas e consumo da API | pasta `frontend/` inteira |
+
+### O que cada um explica
+
+**Gabriel (base e alunos)**
+- Como o Express é configurado: ES Modules, `express.json()`, `cors()` e `app.listen()` na porta 3001.
+- Por que o `id` é gerado pelo servidor.
+- As 5 rotas de alunos e o caminho de cada uma:
+  - POST: `req.body` e `push()`.
+  - GET por id: `req.params`, `Number()` e `find()`.
+  - PUT: `find()` e atribuição dos novos valores.
+  - DELETE: `findIndex()` e `splice()`.
+
+**Francisco (cursos, professores e testes)**
+- As 6 rotas de cursos e professores (GET, GET por id e POST) e por que elas não têm PUT nem DELETE.
+- Como testou cada rota no Thunder Client, conferindo status, JSON, id gerado e alteração no array.
+- Como confirmou que o front mostra os mesmos dados que a API devolve.
+
+**Kaio (frontend)**
+- Como o fluxo funciona em cada página: `useEffect` dispara o `fetch`, o `useState` guarda a resposta, o `map()` percorre a lista e cada item vira um card por props.
+- Por que as páginas têm `"use client"`.
+- Por que o CORS é necessário (front na porta 3000 e API na 3001).
+- Os componentes `AlunoCard`, `CursoCard` e `ProfessorCard`.
 
 ## Checklist do escopo
 
